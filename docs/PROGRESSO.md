@@ -104,13 +104,27 @@ Reconferi os roteiros de Unidades/Pessoas (83 passos) e de Produtos (100) depois
 **Total comparado com o antigo até aqui: 441 passos** (83 + 100 + 94 + 164) **e as 13 tabelas do banco** depois de cada roteiro, **0 divergências** fora das diferenças decididas (D-03, D-20, D-21).
 
 Itens da matriz: `testado` DOC-04, DOC-07, DOC-08, DOC-11, DOC-12, DOC-13, DOC-15, FIN-02, FIN-04, FIN-10; `feito` DOC-01, DOC-02, DOC-03, DOC-05, DOC-06, DOC-09, DOC-10, DOC-14, DOC-17, FIN-01, FIN-03, FIN-07.
-**Não testado ainda:** E2E Playwright, o golden da **taxa de cartão** (precisa do cadastro de formas do financeiro), a venda a partir da agenda (D-22), a API (C), relatórios (DOC-18 a DOC-20), celular real.
+**Não testado ainda:** E2E Playwright, a venda a partir da agenda (D-22), a API (C), relatórios (DOC-18 a DOC-20), celular real.
+
+### Fatia 8: Financeiro, parte 1 (cadastros de formas, tipos e categorias; títulos)
+| Pacote / pasta | O que tem | Testes |
+|---|---|---|
+| `internal/financeiro` (`cadastros.go`) | Formas de pagamento (taxa 0–100% só em recebimento, parcelas 1–60, prazos, baixa automática exige conta), tipos de título e plano de contas (categorias do sistema protegidas), com as mensagens do antigo; limite de tamanho do nome (D-23) | via web |
+| `internal/financeiro` (`titulos.go`) | Lista com filtros, detalhe, baixa manual (parcial, juros, multa, desconto, taxa de cartão), baixa em lote, estorno, cancelamento e título avulso (repetir/dividir, mês a mês, `plusMonths` do Java) | via web |
+| `internal/web` (`financeiro_cadastros.go`, `financeiro_titulos.go`) + `web/templates/financeiro/**` | As 3 telas de cadastro e as 3 de títulos portadas do Thymeleaf, com o menu de abas do financeiro (`navFin`, abas só para quem tem Consulta) e o binding do Spring (campo ausente = padrão do objeto; vazio = nulo; ruim = 400) | `financeiro_test.go` (3 testes de integração) |
+| `e2e/comparar-financeiro.mjs` | **344 passos, 0 divergências** (6 diferenças decididas D-23/D-24): validações e mensagens de cada cadastro, todos os filtros de títulos, avulso, baixa (inclusive com taxa de cartão), lote, estorno e cancelamento | + estado final de 16 tabelas (entraram Tipo_Titulo, Categoria_Financeira e Forma_Pagamento) |
+
+**O que o golden achou nesta fatia:** (1) o antigo usa os **valores padrão do objeto** quando o campo nem chega no pedido (selects desabilitados da categoria do sistema não são enviados: tipo = Despesa, linha = Despesas operacionais; por isso editar categoria do sistema pela tela funciona); (2) tipo novo abre com "A receber" marcado e categoria nova com "Despesa"; (3) nome longo demais mostra no antigo o erro técnico do SQL Server (D-23); (4) a ordem de tipos de mesmo nome não tem regra no antigo (D-24); (5) o antigo aceita categorias de nome repetido e tipo "receita" na linha de despesa — o novo também.
+**Total comparado com o antigo até aqui: 785 passos** (83 + 100 + 94 + 164 + 344) **e as 16 tabelas do banco** depois de cada roteiro, **0 divergências** fora das diferenças decididas (D-03, D-20, D-21, D-23, D-24). Os cinco roteiros foram rodados de novo no fim da fatia (sem regressão).
+
+Itens da matriz: `testado` FIN-05, FIN-06, FIN-07 (agora com golden), FIN-09, FIN-11, FIN-12, FIN-17; `feito` FIN-08 (falta o bloqueio por conciliação, na fatia 9).
+**Não testado ainda:** o estorno bloqueado por conciliação (precisa da conciliação), os textos de FIN-21 que dependem de contas/transferências, E2E Playwright, celular real. Não há teste unitário de `internal/financeiro` isolado (a cobertura vem dos testes web e do golden).
 
 ## Próximas fatias (ordem proposta)
 1. ~~Configuração por variáveis de ambiente e admin inicial~~ (feito na fatia 2).
 2. ~~Servidor HTTP: sessão, CSRF, limite de login, permissões, layout e estáticos~~ (feito na fatia 3; falta o conteúdo do dashboard).
 3. ~~Cadastros: unidades, pessoas, produtos, usuários e permissões~~ (fatias 4 a 6).
-4. ~~Documentos + estoque + núcleo do financeiro~~ (fatia 7). Falta o **Financeiro** (títulos, baixa manual, estorno, contas, extrato, conciliação, transferências, cadastros, fluxo, DRE) e os **relatórios**.
+4. ~~Documentos + estoque + núcleo do financeiro~~ (fatia 7). Fatia 8: cadastros do financeiro e títulos (baixa, lote, estorno, cancelamento, avulso). Falta o resto do **Financeiro** (contas, extrato, conciliação, transferências, visão geral, fluxo de caixa, DRE) e os **relatórios**.
 5. **API `/api` e `/vendedor/api`** contra `docs/referencia/api/contrato.json`.
 6. **Salão** (agenda, comissões), **metas, dashboard, BI, relatórios**.
 7. **Backup/restore para o Google Drive**, Docker/Caddy, `cmd/migrar`, medição de RAM.

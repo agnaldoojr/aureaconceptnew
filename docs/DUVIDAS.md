@@ -120,3 +120,10 @@ No antigo uma mudança de permissão só valia no **próximo login** do usuário
 
 ### D-22 · "Lançar venda a partir da agenda" ainda não existe no documento
 O formulário de documento do antigo aceita `?agendamentoId=` (pré-preenche a venda do atendimento e o conclui). Isso depende do módulo da **Agenda**, que ainda não foi migrado; a rota `/documentos/novo?agendamentoId=` por enquanto ignora o parâmetro. Entra junto com a Agenda (DOC-16).
+
+### D-23 · Nome maior que a coluna nos cadastros do financeiro — o antigo mostra o erro técnico do SQL Server (decidido)
+- **O que achei (rodando o antigo):** tipo de título com nome de 81 letras (a coluna tem 80) faz a tela mostrar o texto cru do banco: *"could not execute statement [Os dados de sequência ou binários estão truncados na tabela 'AureaRef.dbo.Tipo_Titulo', coluna 'tpt_nome'…] [insert into tipo_titulo …]"*. Só acontece por pedido manual: o campo da tela já limita em 80 (`maxlength`).
+- **O que o novo faz:** recusa com *"O nome pode ter no máximo 80 caracteres."* (100 para categoria). Vale para tipo, forma e categoria. O passo do golden está marcado como diferença decidida (D-23) e fica por último, porque o antigo "queima" um código de tipo na falha.
+
+### D-24 · Ordem de tipos com o mesmo nome (a lista do antigo não tem regra)
+O antigo ordena os tipos de título só pelo nome. Nos dados de exemplo há "Dinheiro" a receber (1) e "Dinheiro" a pagar (7): o SQL Server mostrou o 7 antes do 1 (empate sem regra — em "Boleto" mostrou o 5 antes do 9). O novo desempata pelo **código**. É só a ordem de duas linhas na lista de tipos e nas caixas de escolha; o golden marca esses passos como diferença decidida (D-24) e, a partir daí, renomeia o tipo 7 nos dois sistemas para não haver empate.

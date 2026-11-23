@@ -1,0 +1,103 @@
+{{define "conteudo"}}
+<div class="page-header">
+    <h1 class="page-title"><span class="page-title-icon">◆</span> <span>{{.Titulo}}</span></h1>
+    <a href="/financeiro/formas" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Voltar</a>
+</div>
+{{template "navFin" abas .Auth "formas"}}
+
+<div class="form-card">
+    <form action="/financeiro/formas/salvar" method="post" class="form-styled">
+        <input type="hidden" name="_csrf" value="{{.CSRF}}"/>
+        <input type="hidden" id="fpgCodigo" name="fpgCodigo" value="{{.Dados.Forma.Codigo}}"/>
+
+        <div class="form-row">
+            <div class="form-group col-6">
+                <label class="form-label required">Nome</label>
+                <input type="text" id="fpgNome" name="fpgNome" value="{{.Dados.Forma.Nome}}" class="form-control" maxlength="80" required="required" placeholder="Ex.: Cartão de crédito"/>
+            </div>
+            <div class="form-group col-6">
+                <label class="form-label required">Tipo de título</label>
+                <select name="tipoId" class="form-control" required="required">
+                    <option value="">Selecione...</option>
+                    {{range .Dados.Tipos}}<option value="{{.Codigo}}"{{if eq .Codigo $.Dados.Forma.TipoSel}} selected="selected"{{end}}>{{.Texto}}</option>{{end}}
+                </select>
+                <small class="text-muted">O tipo define se é de recebimento (venda) ou de pagamento (compra). Cadastre novos em "Tipos de título".</small>
+            </div>
+        </div>
+
+        <div class="section-title">Parcelamento e prazo</div>
+        <div class="form-row">
+            <div class="form-group col-4">
+                <label class="form-label">Parcelamento</label>
+                <div class="toggle-group">
+                    <input type="checkbox" id="fpgPermiteParcelas" name="fpgPermiteParcelas" value="true"{{if .Dados.Forma.Permite}} checked="checked"{{end}} class="toggle-input"/>
+                    <input type="hidden" name="_fpgPermiteParcelas" value="on"/>
+                    <label for="fpgPermiteParcelas" class="toggle-label">Permite parcelar</label>
+                </div>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label">Máximo de parcelas</label>
+                <input type="number" id="fpgMaxParcelas" name="fpgMaxParcelas" value="{{.Dados.Forma.MaxParcelas}}" class="form-control" min="1" max="60"/>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label">Taxa (%) — só recebimentos</label>
+                <input type="number" id="fpgTaxaPercentual" name="fpgTaxaPercentual" value="{{.Dados.Forma.Taxa}}" class="form-control" min="0" max="100" step="0.01"/>
+                <small class="text-muted">Descontada na baixa e lançada como despesa "Taxas de cartão".</small>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-4">
+                <label class="form-label">Dias até o 1º vencimento</label>
+                <input type="number" id="fpgDiasVencimento" name="fpgDiasVencimento" value="{{.Dados.Forma.Dias}}" class="form-control" min="0"/>
+                <small class="text-muted">Em quantos dias o dinheiro cai (0 = no próprio dia).</small>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label">Dias entre as parcelas</label>
+                <input type="number" id="fpgIntervaloParcelas" name="fpgIntervaloParcelas" value="{{.Dados.Forma.Intervalo}}" class="form-control" min="0"/>
+            </div>
+        </div>
+
+        <div class="section-title">Ao lançar a venda ou compra</div>
+        <div class="form-row">
+            <div class="form-group col-4">
+                <label class="form-label">Baixa</label>
+                <div class="toggle-group">
+                    <input type="checkbox" id="fpgBaixaAutomatica" name="fpgBaixaAutomatica" value="true"{{if .Dados.Forma.Auto}} checked="checked"{{end}} class="toggle-input"/>
+                    <input type="hidden" name="_fpgBaixaAutomatica" value="on"/>
+                    <label for="fpgBaixaAutomatica" class="toggle-label">Baixar automaticamente</label>
+                </div>
+                <small class="text-muted">Desligado: o título fica em aberto até você baixar.</small>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label">Conta de destino</label>
+                <select name="contaId" class="form-control">
+                    <option value="">—</option>
+                    {{range .Dados.Contas}}<option value="{{.Codigo}}"{{if eq .Codigo $.Dados.Forma.ContaSel}} selected="selected"{{end}}>{{.Nome}}</option>{{end}}
+                </select>
+                <small class="text-muted">Obrigatória na baixa automática; também é a sugestão ao baixar manualmente.</small>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label">Nome do tipo de baixa</label>
+                <input type="text" id="fpgNomeBaixa" name="fpgNomeBaixa" value="{{.Dados.Forma.NomeBaixa}}" class="form-control" maxlength="80" placeholder="Ex.: Recebimento em dinheiro"/>
+                <small class="text-muted">Aparece no extrato da conta.</small>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-4">
+                <label class="form-label">Status</label>
+                <div class="toggle-group">
+                    <input type="checkbox" id="fpgAtivo" name="fpgAtivo" value="true"{{if .Dados.Forma.Ativo}} checked="checked"{{end}} class="toggle-input"/>
+                    <input type="hidden" name="_fpgAtivo" value="on"/>
+                    <label for="fpgAtivo" class="toggle-label">Forma ativa</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="/financeiro/formas" class="btn btn-cancel"><i class="fas fa-times"></i> Cancelar</a>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar forma</button>
+        </div>
+    </form>
+</div>
+{{end}}

@@ -1,0 +1,119 @@
+{{define "conteudo"}}
+<div class="page-header">
+    <h1 class="page-title"><span class="page-title-icon">◆</span> <span>{{.Titulo}}</span></h1>
+    <a href="/financeiro/titulos" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Voltar</a>
+</div>
+{{template "navFin" abas .Auth "titulos"}}
+
+<div class="form-card">
+    <form action="/financeiro/titulos/salvar" method="post" class="form-styled">
+        <input type="hidden" name="_csrf" value="{{.CSRF}}"/>
+        <input type="hidden" name="titCodigo" value="{{.Dados.T.Codigo}}"/>
+        {{if .Dados.T.Editando}}<input type="hidden" name="natureza" value="{{if .Dados.T.Receber}}receber{{else}}pagar{{end}}"/>{{end}}
+
+        <div class="form-row">
+            <div class="form-group col-4">
+                <label class="form-label required">Tipo</label>
+                <select name="natureza" id="natureza" class="form-control" required="required"{{if .Dados.T.Editando}} disabled="disabled"{{end}}
+                        onchange="filtrarFormas()">
+                    <option value="receber"{{if .Dados.T.Receber}} selected="selected"{{end}}>A receber (receita)</option>
+                    <option value="pagar"{{if not .Dados.T.Receber}} selected="selected"{{end}}>A pagar (despesa)</option>
+                </select>
+            </div>
+            <div class="form-group col-8">
+                <label class="form-label required">Descrição</label>
+                <input type="text" name="descricao" class="form-control" maxlength="200" required="required"
+                       placeholder="Ex.: Aluguel da loja" value="{{.Dados.T.Descricao}}"/>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-4">
+                <label class="form-label required">Categoria</label>
+                <select name="catCodigo" class="form-control" required="required">
+                    <option value="">Selecione...</option>
+                    {{range .Dados.Categorias}}<option value="{{.ID}}"{{if eq .ID $.Dados.T.CatSel}} selected="selected"{{end}}>{{.Nome}} ({{.Tipo}})</option>{{end}}
+                </select>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label">Segmento</label>
+                <select name="segmentoId" class="form-control">
+                    <option value="">Geral (sem segmento)</option>
+                    {{range .Dados.Segmentos}}<option value="{{.Codigo}}"{{if eq .Codigo $.Dados.T.SegSel}} selected="selected"{{end}}>{{.Nome}}</option>{{end}}
+                </select>
+                <small class="text-muted">Despesas e receitas gerais (aluguel, luz) ficam em "Geral"; o DRE filtra por segmento.</small>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label">Pessoa (opcional)</label>
+                <select name="pessoaId" class="form-control">
+                    <option value="">—</option>
+                    {{range .Dados.Pessoas}}<option value="{{.ID}}"{{if eq .ID $.Dados.T.PessoaSel}} selected="selected"{{end}}>{{.Nome}}</option>{{end}}
+                </select>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label">Forma de pagamento (opcional)</label>
+                <select name="fpgCodigo" id="fpgCodigo" class="form-control">
+                    <option value="">—</option>
+                    {{range .Dados.Formas}}<option value="{{.Codigo}}" data-natureza="{{.Natureza}}"{{if eq .Codigo $.Dados.T.FpgSel}} selected="selected"{{end}}>{{.Nome}}</option>{{end}}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-4">
+                <label class="form-label">Emissão</label>
+                <input type="date" name="emissao" class="form-control" value="{{.Dados.T.Emissao}}"/>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label">Competência (mês da DRE)</label>
+                <input type="month" name="competencia" class="form-control" value="{{.Dados.T.Competencia}}"/>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label required">Vencimento</label>
+                <input type="date" name="vencimento" class="form-control" required="required" value="{{.Dados.T.Vencimento}}"/>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-4">
+                <label class="form-label required">Valor (R$)</label>
+                <input type="number" name="valor" class="form-control" step="0.01" min="0.01" required="required"
+                       value="{{.Dados.T.Valor}}"/>
+            </div>
+            {{if not .Dados.T.Editando}}<div class="form-group col-4">
+                <label class="form-label">Parcelas / repetições mensais</label>
+                <input type="number" name="parcelas" class="form-control" min="1" max="60" value="1"/>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label">Com várias parcelas</label>
+                <select name="modo" class="form-control">
+                    <option value="repetir">Repetir o valor em cada mês (ex.: aluguel)</option>
+                    <option value="dividir">Dividir o valor entre as parcelas</option>
+                </select>
+            </div>{{end}}
+        </div>
+
+        <div class="form-actions">
+            <a href="/financeiro/titulos" class="btn btn-cancel"><i class="fas fa-times"></i> Cancelar</a>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar título</button>
+        </div>
+    </form>
+</div>
+{{end}}
+{{define "scripts"}}
+<script>
+// mostra só as formas de pagamento da natureza escolhida
+function filtrarFormas() {
+    const nat = document.getElementById('natureza').value;
+    const sel = document.getElementById('fpgCodigo');
+    Array.from(sel.options).forEach(o => {
+        if (!o.value) return;
+        const ok = o.dataset.natureza === nat;
+        o.hidden = !ok; o.disabled = !ok;
+    });
+    const atual = sel.selectedOptions[0];
+    if (atual && atual.value && atual.dataset.natureza !== nat) sel.value = '';
+}
+filtrarFormas();
+</script>
+{{end}}

@@ -1,0 +1,113 @@
+{{define "conteudo"}}
+<div class="page-header">
+    <h1 class="page-title"><span class="page-title-icon">◆</span> Títulos</h1>
+    {{if pode .Auth "FIN_TITULOS_INCLUSAO"}}<a href="/financeiro/titulos/novo" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Título avulso
+    </a>{{end}}
+</div>
+{{template "navFin" abas .Auth "titulos"}}
+
+<form action="/financeiro/titulos" method="get" class="search-bar" style="gap:.75rem;flex-wrap:wrap">
+    <div class="search-input-group">
+        <i class="fas fa-search"></i>
+        <input type="text" name="busca" value="{{.Dados.Busca}}" class="form-control" placeholder="Descrição ou pessoa..."/>
+    </div>
+    <select name="natureza" class="form-control" style="width:auto">
+        <option value="">Receber e pagar</option>
+        <option value="receber"{{if eq .Dados.Natureza "receber"}} selected="selected"{{end}}>A receber</option>
+        <option value="pagar"{{if eq .Dados.Natureza "pagar"}} selected="selected"{{end}}>A pagar</option>
+    </select>
+    <select name="status" class="form-control" style="width:auto">
+        <option value="abertos"{{if eq .Dados.Status "abertos"}} selected="selected"{{end}}>Em aberto</option>
+        <option value="vencidos"{{if eq .Dados.Status "vencidos"}} selected="selected"{{end}}>Vencidos</option>
+        <option value="baixados"{{if eq .Dados.Status "baixados"}} selected="selected"{{end}}>Baixados</option>
+        <option value="cancelados"{{if eq .Dados.Status "cancelados"}} selected="selected"{{end}}>Cancelados</option>
+        <option value="todos"{{if eq .Dados.Status "todos"}} selected="selected"{{end}}>Todos</option>
+    </select>
+    <input type="date" name="inicio" value="{{.Dados.Inicio}}" class="form-control" style="width:auto" title="Vencimento de"/>
+    <input type="date" name="fim" value="{{.Dados.Fim}}" class="form-control" style="width:auto" title="Vencimento até"/>
+    <button type="submit" class="btn btn-outline">Filtrar</button>
+    <a href="/financeiro/titulos" class="btn btn-ghost">Limpar</a>
+</form>
+
+<div class="info-banner">
+    <i class="fas fa-circle-info"></i>
+    <span>
+        Em aberto nesta lista:
+        <strong class="text-success">a receber {{.Dados.SaldoReceber}}</strong> ·
+        <strong class="text-danger">a pagar {{.Dados.SaldoPagar}}</strong>
+    </span>
+</div>
+
+<form action="/financeiro/titulos/baixar-lote" method="post">
+<input type="hidden" name="_csrf" value="{{.CSRF}}"/>
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width:34px"></th>
+                <th>Nº</th>
+                <th>Tipo</th>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th>Parc.</th>
+                <th>Vencimento</th>
+                <th class="text-right">Valor</th>
+                <th class="text-right">Saldo</th>
+                <th>Status</th>
+                <th class="col-actions"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Dados.Titulos}}<tr>
+                <td>{{if .EmAberto}}<input type="checkbox" name="titIds" value="{{.Codigo}}"/>{{end}}</td>
+                <td>{{.Codigo}}</td>
+                <td><span class="badge {{if .Receber}}badge-green{{else}}badge-orange{{end}}">{{.NaturezaRotulo}}</span></td>
+                <td class="fw-500">
+                    <a href="/financeiro/titulos/visualizar/{{.Codigo}}">{{.Descricao}}</a>
+                    {{if .TemPessoa}}<div class="text-muted" style="font-size:.75rem">{{.Pessoa}}</div>{{end}}
+                </td>
+                <td>{{.Categoria}}</td>
+                <td>{{.Parcela}}</td>
+                <td{{if .Vencido}} class="text-danger fw-500"{{end}}>{{.Vencimento}}</td>
+                <td class="text-right">{{.Valor}}</td>
+                <td class="text-right fw-500">{{.Saldo}}</td>
+                <td>
+                    {{if .Vencido}}<span class="badge badge-red">Vencido</span>{{else}}<span class="badge {{.StatusClasse}}">{{.StatusRotulo}}</span>{{end}}
+                </td>
+                <td class="actions-cell">
+                    <a href="/financeiro/titulos/visualizar/{{.Codigo}}" class="btn btn-sm btn-outline" title="Abrir">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                </td>
+            </tr>{{else}}<tr>
+                <td colspan="11" class="text-center text-muted">Nenhum título encontrado.</td>
+            </tr>{{end}}
+        </tbody>
+    </table>
+</div>
+
+{{if pode .Auth "FIN_TITULOS_ATUALIZACAO"}}<div class="form-card" style="margin-top:1rem">
+    <div class="section-title">Baixar títulos marcados</div>
+    <div class="form-row" style="align-items:flex-end">
+        <div class="form-group col-4">
+            <label class="form-label">Conta</label>
+            <select name="contaId" class="form-control" required="required">
+                <option value="">Selecione...</option>
+                {{range .Dados.Contas}}<option value="{{.Codigo}}">{{.Nome}}</option>{{end}}
+            </select>
+        </div>
+        <div class="form-group col-4">
+            <label class="form-label">Data da baixa</label>
+            <input type="date" name="data" class="form-control" value="{{.Dados.Hoje}}" required="required"/>
+        </div>
+        <div class="form-group col-4">
+            <button type="submit" class="btn btn-primary" onclick="return confirm('Baixar os títulos marcados pelo saldo total?')">
+                <i class="fas fa-check"></i> Baixar selecionados
+            </button>
+        </div>
+    </div>
+    <small class="text-muted">Cada título é baixado pelo saldo total, na forma de pagamento dele (a taxa de cartão é aplicada automaticamente).</small>
+</div>{{end}}
+</form>
+{{end}}

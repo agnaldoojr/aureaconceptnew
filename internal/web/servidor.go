@@ -23,6 +23,7 @@ import (
 	"github.com/agnaldoojr/aureaconceptnew/internal/config"
 	"github.com/agnaldoojr/aureaconceptnew/internal/db"
 	"github.com/agnaldoojr/aureaconceptnew/internal/documentos"
+	"github.com/agnaldoojr/aureaconceptnew/internal/financeiro"
 	"github.com/agnaldoojr/aureaconceptnew/internal/permissoes"
 )
 
@@ -45,6 +46,7 @@ type Servidor struct {
 	limite  *LimiteLogin
 	cad     *cadastro.Repo
 	docs    *documentos.Servico
+	fin     *financeiro.Servico
 	est     *Estaticos
 	paginas map[string]*template.Template
 	log     *slog.Logger
@@ -106,6 +108,7 @@ func Novo(cfg *config.Config, banco *db.Banco, log *slog.Logger, op Opcoes) (*Se
 		sessoes: NovaSessoes(banco, agora),
 		cad:     &cadastro.Repo{B: banco},
 		docs:    &documentos.Servico{B: banco, Agora: func() time.Time { return agora().In(cfg.Local) }},
+		fin:     &financeiro.Servico{B: banco, Agora: func() time.Time { return agora().In(cfg.Local) }},
 		limite:  NovoLimiteLogin(cfg.LoginTentativas, cfg.LoginTentativasIP, cfg.LoginBloqueio, agora),
 	}
 	if err := s.carregarTemplates(); err != nil {
@@ -128,6 +131,8 @@ func (s *Servidor) rotas() {
 	s.rotasUsuarios()
 	s.rotasEstoque()
 	s.rotasDocumentos()
+	s.rotasFinanceiroCadastros()
+	s.rotasFinanceiroTitulos()
 	// as demais telas entram nas próximas fatias; até lá qualquer outro caminho (já autenticado e autorizado) é 404
 	s.mux.HandleFunc("/", s.naoEncontrado)
 }

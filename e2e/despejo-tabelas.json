@@ -68,6 +68,34 @@
     ],
     "ordem": "dusu_usu_codigo, dusu_descricao"
   },
+  "Tipo_Titulo": [
+    "tpt_codigo",
+    "tpt_nome",
+    "tpt_natureza",
+    "tpt_ativo:b"
+  ],
+  "Categoria_Financeira": [
+    "cat_codigo",
+    "cat_nome",
+    "cat_tipo",
+    "cat_grupo_dre",
+    "cat_codigo_sistema",
+    "cat_ativo:b"
+  ],
+  "Forma_Pagamento": [
+    "fpg_codigo",
+    "fpg_nome",
+    "fpg_tpt_codigo",
+    "fpg_permite_parcelas:b",
+    "fpg_max_parcelas",
+    "fpg_taxa_percentual:2",
+    "fpg_dias_vencimento",
+    "fpg_intervalo_parcelas",
+    "fpg_baixa_automatica:b",
+    "fpg_cfn_codigo",
+    "fpg_nome_baixa",
+    "fpg_ativo:b"
+  ],
   "Documento": [
     "docto_codigo",
     "docto_tipo",

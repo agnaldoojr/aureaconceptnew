@@ -1,0 +1,48 @@
+{{define "conteudo"}}
+<div class="page-header">
+    <h1 class="page-title"><span class="page-title-icon">◆</span> Formas de pagamento</h1>
+    {{if pode .Auth "FIN_CADASTROS_INCLUSAO"}}<a href="/financeiro/formas/novo" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nova forma
+    </a>{{end}}
+</div>
+{{template "navFin" abas .Auth "formas"}}
+
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr><th>Forma</th><th>Tipo de título</th><th>Parcelas</th><th class="text-right">Taxa</th><th>Vencimento</th>
+                <th>Ao lançar</th><th>Status</th><th class="col-actions">Ações</th></tr>
+        </thead>
+        <tbody>
+            {{range .Dados.Formas}}<tr{{if not .Ativo}} class="row-inactive"{{end}}>
+                <td class="fw-500">{{.Nome}}</td>
+                <td>
+                    <span>{{.TipoNome}}</span>
+                    <span class="badge {{if .Receber}}badge-green{{else}}badge-orange{{end}}">{{.NaturezaRotulo}}</span>
+                </td>
+                <td>{{.Parcelas}}</td>
+                <td class="text-right">{{.Taxa}}</td>
+                <td>{{.Vencimento}}</td>
+                <td>
+                    {{if .BaixaAuto}}<span class="badge badge-blue">{{.AoLancar}}</span>{{else}}<span class="badge badge-gray">Título em aberto</span>{{end}}
+                </td>
+                <td><span class="badge {{if .Ativo}}badge-green{{else}}badge-gray{{end}}">{{if .Ativo}}Ativa{{else}}Inativa{{end}}</span></td>
+                <td class="actions-cell">
+                    {{if pode $.Auth "FIN_CADASTROS_ATUALIZACAO"}}<a href="/financeiro/formas/editar/{{.Codigo}}" class="btn btn-sm btn-edit"><i class="fas fa-pen"></i></a>
+                    <form action="/financeiro/formas/status/{{.Codigo}}" method="post" style="display:inline">
+                        <input type="hidden" name="_csrf" value="{{$.CSRF}}"/>
+                        <input type="hidden" name="ativo" value="{{if .Ativo}}false{{else}}true{{end}}"/>
+                        <button type="submit" class="btn btn-sm {{if .Ativo}}btn-warning{{else}}btn-success{{end}}"
+                                title="{{if .Ativo}}Inativar{{else}}Ativar{{end}}"><i class="fas {{if .Ativo}}fa-ban{{else}}fa-check{{end}}"></i></button>
+                    </form>{{end}}
+                    {{if pode $.Auth "FIN_CADASTROS_EXCLUSAO"}}<form action="/financeiro/formas/excluir/{{.Codigo}}" method="post" style="display:inline"
+                          onsubmit="return confirm('Excluir esta forma de pagamento?')">
+                        <input type="hidden" name="_csrf" value="{{$.CSRF}}"/>
+                        <button type="submit" class="btn btn-sm btn-delete"><i class="fas fa-trash"></i></button>
+                    </form>{{end}}
+                </td>
+            </tr>{{else}}<tr><td colspan="8" class="text-center text-muted">Nenhuma forma cadastrada.</td></tr>{{end}}
+        </tbody>
+    </table>
+</div>
+{{end}}

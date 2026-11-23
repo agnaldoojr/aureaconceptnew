@@ -1,0 +1,11 @@
+{{define "navFin"}}<!-- Menu de abas do financeiro: cada aba só aparece para quem tem Consulta no módulo -->
+<div class="filter-tabs" style="margin-bottom:1.25rem;flex-wrap:wrap">
+    {{if pode .Auth "FIN_TITULOS_CONSULTA"}}<a href="/financeiro" class="filter-tab{{if eq .Ativo "visao"}} active{{end}}"><i class="fas fa-gauge"></i> Visão geral</a>{{end}}
+    {{if pode .Auth "FIN_TITULOS_CONSULTA"}}<a href="/financeiro/titulos" class="filter-tab{{if eq .Ativo "titulos"}} active{{end}}"><i class="fas fa-file-invoice-dollar"></i> Títulos</a>{{end}}
+    {{if pode .Auth "FIN_CONTAS_CONSULTA"}}<a href="/financeiro/contas" class="filter-tab{{if eq .Ativo "contas"}} active{{end}}"><i class="fas fa-building-columns"></i> Contas e extrato</a>{{end}}
+    {{if pode .Auth "FIN_FLUXO_CONSULTA"}}<a href="/financeiro/fluxo" class="filter-tab{{if eq .Ativo "fluxo"}} active{{end}}"><i class="fas fa-money-bill-trend-up"></i> Fluxo de caixa</a>{{end}}
+    {{if pode .Auth "FIN_DRE_CONSULTA"}}<a href="/financeiro/dre" class="filter-tab{{if eq .Ativo "dre"}} active{{end}}"><i class="fas fa-scale-balanced"></i> DRE</a>{{end}}
+    {{if pode .Auth "FIN_CADASTROS_CONSULTA"}}<a href="/financeiro/formas" class="filter-tab{{if eq .Ativo "formas"}} active{{end}}">Formas de pagamento</a>{{end}}
+    {{if pode .Auth "FIN_CADASTROS_CONSULTA"}}<a href="/financeiro/tipos" class="filter-tab{{if eq .Ativo "tipos"}} active{{end}}">Tipos de título</a>{{end}}
+    {{if pode .Auth "FIN_CADASTROS_CONSULTA"}}<a href="/financeiro/categorias" class="filter-tab{{if eq .Ativo "categorias"}} active{{end}}">Plano de contas</a>{{end}}
+</div>{{end}}

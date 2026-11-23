@@ -35,7 +35,14 @@ func (s *Servidor) funcoes() template.FuncMap {
 			}
 			return iso[8:10] + "/" + iso[5:7] + "/" + iso[0:4]
 		},
-		"contains":            strings.Contains,
+		"contains": strings.Contains,
+		// abas(.Auth, "titulos") = o menu de abas do financeiro com a aba ativa
+		"abas": func(c permissoes.Conjunto, ativo string) any {
+			return struct {
+				Auth  permissoes.Conjunto
+				Ativo string
+			}{c, ativo}
+		},
 		"igualIgnorandoCaixa": strings.EqualFold,
 		"dec2":                func(v int64) string { return dominio.Escala(v, 2) },
 		"brl2":                func(v int64) string { return dominio.FormatarBR64(v, 2, 2) },
@@ -53,7 +60,7 @@ func (s *Servidor) carregarTemplates() error {
 		nome := strings.TrimPrefix(caminho, "templates/")
 		arquivos := []string{caminho}
 		if nome != "login.html" {
-			arquivos = []string{"templates/layout/base.html", caminho}
+			arquivos = []string{"templates/layout/base.html", "templates/layout/nav_financeiro.html", caminho}
 		}
 		t, err := template.New(nome).Funcs(s.funcoes()).ParseFS(ativos.Templates, arquivos...)
 		if err != nil {

@@ -252,6 +252,7 @@ type titulo struct {
 	parcela, total int64
 	competencia    string
 	segmento       *int64
+	status         string // vazio = título recém-criado (aberto)
 }
 
 func (t *titulo) saldo() int64 { return t.valor - t.baixado }
@@ -264,6 +265,9 @@ func status(valor, baixado int64) string {
 // taxa, cria o título de taxa já baixado (RN-BAIXA-01, RN-BAIXA-02). conta é o código da conta; f pode ser nil.
 func baixarInterno(ctx context.Context, x db.Executor, r db.Rastro, t *titulo, data string, conta int64, f *forma, valor, juros, multa, desconto int64,
 	obs string, automatica bool, usuarioID int64) error {
+	if t.status != "" && t.status != "ABERTO" && t.status != "PARCIAL" {
+		return msg.Novo("O título #%d não está em aberto.", t.codigo)
+	}
 	if valor <= 0 {
 		return msg.Novo("Informe um valor maior que zero.")
 	}

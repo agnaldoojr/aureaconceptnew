@@ -1,0 +1,42 @@
+{{define "conteudo"}}
+<div class="page-header">
+    <h1 class="page-title"><span class="page-title-icon">◆</span> <span>{{.Titulo}}</span></h1>
+    <a href="/financeiro/tipos" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Voltar</a>
+</div>
+{{template "navFin" abas .Auth "tipos"}}
+
+<div class="form-card">
+    <form action="/financeiro/tipos/salvar" method="post" class="form-styled">
+        <input type="hidden" name="_csrf" value="{{.CSRF}}"/>
+        <input type="hidden" id="tptCodigo" name="tptCodigo" value="{{.Dados.Tipo.Codigo}}"/>
+        <div class="form-row">
+            <div class="form-group col-6">
+                <label class="form-label required">Nome</label>
+                <input type="text" id="tptNome" name="tptNome" value="{{.Dados.Tipo.Nome}}" class="form-control" maxlength="80" required="required" placeholder="Ex.: Cartão de crédito"/>
+            </div>
+            <div class="form-group col-6">
+                <label class="form-label required">Natureza</label>
+                <select id="tptNatureza" name="tptNatureza" class="form-control" required="required">
+                    <option value="RECEBER"{{if eq .Dados.Tipo.Natureza "RECEBER"}} selected="selected"{{end}}>A receber</option>
+                    <option value="PAGAR"{{if eq .Dados.Tipo.Natureza "PAGAR"}} selected="selected"{{end}}>A pagar</option>
+                </select>
+                <small class="text-muted">A receber = usado nas vendas. A pagar = usado nas compras.</small>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-6">
+                <label class="form-label">Status</label>
+                <div class="toggle-group">
+                    <input type="checkbox" id="tptAtivo" name="tptAtivo" value="true"{{if .Dados.Tipo.Ativo}} checked="checked"{{end}} class="toggle-input"/>
+                    <input type="hidden" name="_tptAtivo" value="on"/>
+                    <label for="tptAtivo" class="toggle-label">Tipo ativo</label>
+                </div>
+            </div>
+        </div>
+        <div class="form-actions">
+            <a href="/financeiro/tipos" class="btn btn-cancel"><i class="fas fa-times"></i> Cancelar</a>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar tipo</button>
+        </div>
+    </form>
+</div>
+{{end}}

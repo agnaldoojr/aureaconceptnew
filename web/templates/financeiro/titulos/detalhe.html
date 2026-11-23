@@ -1,0 +1,136 @@
+{{define "cabeca"}}
+<style>
+.tit-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:1rem 1.5rem; }
+.tit-grid dt { font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+.tit-grid dd { margin:0; font-weight:500; }
+</style>
+{{end}}
+{{define "conteudo"}}
+<div class="page-header">
+    <h1 class="page-title"><span class="page-title-icon">◆</span> <span>{{.Titulo}}</span></h1>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <a href="/financeiro/titulos" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Voltar</a>
+        {{if and (pode .Auth "FIN_TITULOS_ATUALIZACAO") .Dados.PodeEditar}}<a href="/financeiro/titulos/editar/{{.Dados.T.Codigo}}" class="btn btn-outline"><i class="fas fa-pen"></i> Editar</a>{{end}}
+        {{if and (pode .Auth "FIN_TITULOS_EXCLUSAO") .Dados.PodeCancelar}}<form action="/financeiro/titulos/cancelar/{{.Dados.T.Codigo}}" method="post" style="display:inline"
+              onsubmit="return confirm('Cancelar este título?')">
+            <input type="hidden" name="_csrf" value="{{.CSRF}}"/>
+            <button type="submit" class="btn btn-delete"><i class="fas fa-ban"></i> Cancelar título</button>
+        </form>{{end}}
+    </div>
+</div>
+{{template "navFin" abas .Auth "titulos"}}
+
+<div class="form-card">
+    <dl class="tit-grid">
+        <div><dt>Tipo</dt><dd><span class="badge {{if .Dados.Receber}}badge-green{{else}}badge-orange{{end}}">{{.Dados.NaturezaRotulo}}</span></dd></div>
+        <div><dt>Status</dt><dd>
+            {{if .Dados.Vencido}}<span class="badge badge-red">Vencido</span>{{else}}<span class="badge {{.Dados.StatusClasse}}">{{.Dados.StatusRotulo}}</span>{{end}}</dd></div>
+        <div style="grid-column: span 2"><dt>Descrição</dt><dd>{{.Dados.T.Descricao}}</dd></div>
+        <div><dt>Pessoa</dt><dd>{{if .Dados.TemPessoa}}{{.Dados.Pessoa}}{{else}}—{{end}}</dd></div>
+        <div><dt>Categoria</dt><dd>{{.Dados.T.CatNome}}</dd></div>
+        <div><dt>Forma de pagamento</dt><dd>{{if .Dados.TemForma}}{{.Dados.T.FpgNome}}{{else}}—{{end}}</dd></div>
+        <div><dt>Origem</dt><dd>
+            <span>{{.Dados.OrigemRotulo}}</span>
+            {{if .Dados.TemDocumento}}<a href="/documentos/visualizar/{{.Dados.DoctoID}}">(#{{.Dados.DoctoID}})</a>{{end}}</dd></div>
+        <div><dt>Parcela</dt><dd>{{.Dados.T.Parcela}} de {{.Dados.T.TotalParcelas}}</dd></div>
+        <div><dt>Emissão</dt><dd>{{.Dados.Emissao}}</dd></div>
+        <div><dt>Competência</dt><dd>{{.Dados.Competencia}}</dd></div>
+        <div><dt>Vencimento</dt><dd{{if .Dados.Vencido}} class="text-danger"{{end}}>{{.Dados.Vencimento}}</dd></div>
+        <div><dt>Valor</dt><dd>{{.Dados.Valor}}</dd></div>
+        <div><dt>Baixado</dt><dd>{{.Dados.Baixado}}</dd></div>
+        <div><dt>Segmento</dt><dd>{{.Dados.Segmento}}</dd></div>
+        <div><dt>Saldo</dt><dd class="text-accent">{{.Dados.Saldo}}</dd></div>
+    </dl>
+</div>
+
+<!-- BAIXA -->
+{{if and .Dados.EmAberto (pode .Auth "FIN_TITULOS_ATUALIZACAO")}}<div class="form-card" style="margin-top:1.5rem">
+    <div class="section-title">{{if .Dados.Receber}}Lançar recebimento (baixa){{else}}Lançar pagamento (baixa){{end}}</div>
+    <form action="/financeiro/titulos/baixar/{{.Dados.T.Codigo}}" method="post" class="form-styled">
+        <input type="hidden" name="_csrf" value="{{.CSRF}}"/>
+        <div class="form-row">
+            <div class="form-group col-4">
+                <label class="form-label required">Data</label>
+                <input type="date" name="data" class="form-control" required="required" value="{{.Dados.Hoje}}"/>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label required">Conta</label>
+                <select name="contaId" class="form-control" required="required">
+                    <option value="">Selecione...</option>
+                    {{range .Dados.Contas}}<option value="{{.Codigo}}"{{if .Sel}} selected="selected"{{end}}>{{.Nome}}</option>{{end}}
+                </select>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label">Forma de pagamento</label>
+                <select name="fpgId" class="form-control">
+                    <option value="">(a do título)</option>
+                    {{range .Dados.Formas}}<option value="{{.Codigo}}"{{if .Sel}} selected="selected"{{end}}>{{.Texto}}</option>{{end}}
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-4">
+                <label class="form-label required">Valor da baixa (R$)</label>
+                <input type="number" name="valor" class="form-control" step="0.01" min="0.01" required="required" value="{{.Dados.SaldoNum}}"/>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label">Juros (R$)</label>
+                <input type="number" name="juros" class="form-control" step="0.01" min="0" value="0"/>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label">Multa (R$)</label>
+                <input type="number" name="multa" class="form-control" step="0.01" min="0" value="0"/>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-4">
+                <label class="form-label">Desconto (R$)</label>
+                <input type="number" name="desconto" class="form-control" step="0.01" min="0" value="0"/>
+            </div>
+            <div class="form-group col-8">
+                <label class="form-label">Observação</label>
+                <input type="text" name="obs" class="form-control" maxlength="200"/>
+            </div>
+        </div>
+        <small class="text-muted">Valor menor que o saldo = baixa parcial. Entra na conta: valor + juros + multa − desconto.
+            Se a forma tem taxa (cartão), ela é descontada e lançada como despesa.</small>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Lançar baixa</button>
+        </div>
+    </form>
+</div>{{end}}
+
+<div class="section-title">Baixas</div>
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr><th>Data</th><th>Conta</th><th>Forma</th><th class="text-right">Valor</th><th class="text-right">Juros/multa</th>
+                <th class="text-right">Desconto</th><th class="text-right">Taxa</th><th class="text-right">Movimentado</th><th>Situação</th><th></th></tr>
+        </thead>
+        <tbody>
+            {{range .Dados.Baixas}}<tr{{if .Estornada}} class="row-inactive"{{end}}>
+                <td>{{.Data}}</td>
+                <td>{{.Conta}}</td>
+                <td>{{.Forma}}</td>
+                <td class="text-right">{{.Valor}}</td>
+                <td class="text-right">{{.JurosMulta}}</td>
+                <td class="text-right">{{.Desconto}}</td>
+                <td class="text-right">{{.Taxa}}</td>
+                <td class="text-right fw-500">{{.Movimentado}}</td>
+                <td>
+                    {{if .Estornada}}<span class="badge badge-gray">Estornada</span>{{else}}<span class="badge badge-green">Efetivada</span>{{end}}
+                    {{if and .Automatica (not .Estornada)}}<span class="badge badge-blue">Automática</span>{{end}}
+                    {{if .TemObs}}<div class="text-muted" style="font-size:.75rem">{{.Observacao}}</div>{{end}}
+                </td>
+                <td class="actions-cell">
+                    {{if and (pode $.Auth "FIN_TITULOS_EXCLUSAO") (not .Estornada)}}<form action="/financeiro/titulos/estornar/{{.Codigo}}" method="post" style="display:inline"
+                          onsubmit="return confirm('Estornar esta baixa? O título volta a ficar em aberto.')">
+                        <input type="hidden" name="_csrf" value="{{$.CSRF}}"/>
+                        <button type="submit" class="btn btn-sm btn-warning" title="Estornar"><i class="fas fa-rotate-left"></i></button>
+                    </form>{{end}}
+                </td>
+            </tr>{{else}}<tr><td colspan="10" class="text-center text-muted">Nenhuma baixa lançada.</td></tr>{{end}}
+        </tbody>
+    </table>
+</div>
+{{end}}
