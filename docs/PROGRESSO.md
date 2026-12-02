@@ -120,11 +120,35 @@ Itens da matriz: `testado` DOC-04, DOC-07, DOC-08, DOC-11, DOC-12, DOC-13, DOC-1
 Itens da matriz: `testado` FIN-05, FIN-06, FIN-07 (agora com golden), FIN-09, FIN-11, FIN-12, FIN-17; `feito` FIN-08 (falta o bloqueio por conciliação, na fatia 9).
 **Não testado ainda:** o estorno bloqueado por conciliação (precisa da conciliação), os textos de FIN-21 que dependem de contas/transferências, E2E Playwright, celular real. Não há teste unitário de `internal/financeiro` isolado (a cobertura vem dos testes web e do golden).
 
+### Fatia 9: Financeiro, parte 2 (contas, extrato, conciliação e transferências)
+| Pacote / pasta | O que tem | Testes |
+|---|---|---|
+| `internal/financeiro` (`contas.go`) | Contas (CRUD, status, exclusão com 3 bloqueios), saldo atual e conciliado, extrato por período com saldo corrido, conciliação, transferência entre contas (duas linhas, tudo ou nada) e estorno | via web |
+| `internal/web` (`financeiro_contas.go`) + `web/templates/financeiro/contas/{lista,form,extrato,transferir}.html` | As 4 telas portadas do Thymeleaf e as 11 rotas; diferença do extrato com `BigDecimal` de qualquer escala (HALF_EVEN) | `financeiro_contas_test.go` (2 testes de integração) |
+| `e2e/comparar-contas.mjs` | **187 passos, 0 divergências** (1 diferença decidida, D-23): cadastro, extrato, transferências, conciliação e o bloqueio de estorno por conciliação (FIN-08) | + estado final de **18 tabelas** (entraram Conta_Financeira e Transferencia_Conta) |
+
+**O que o golden achou nesta fatia:** o antigo escreve `value=""` no campo do saldo do extrato quando ele não foi informado (o novo omitia o atributo).
+**Total comparado com o antigo até aqui: 972 passos** (83 + 100 + 94 + 164 + 344 + 187) **e as 18 tabelas do banco** depois de cada roteiro, **0 divergências** fora das diferenças decididas (D-03, D-20, D-21, D-23, D-24). Os seis roteiros foram rodados de novo no fim da fatia (sem regressão); `go vet` e `go test ./...` passam.
+Itens da matriz: `testado` FIN-08 (agora completo), FIN-13, FIN-14, FIN-15, FIN-16.
+**Não testado ainda:** a regra "transferência fora do DRE e do fluxo de caixa" (entra com eles na fatia 10), E2E Playwright, celular real. Ainda sem teste unitário isolado de `internal/financeiro`.
+
+### Fatia 10: Financeiro, parte 3 (visão geral, fluxo de caixa e DRE)
+| Pacote / pasta | O que tem | Testes |
+|---|---|---|
+| `internal/financeiro` (`relatorios.go`) | Visão geral (a receber/pagar hoje, 7 dias e vencidos, próximos 8 títulos, saldo das contas, receita e resultado do mês), fluxo de caixa (realizado pelos movimentos das contas + previsto pelos títulos abertos, diário até 62 dias e mensal depois, atrasados no dia de hoje) e DRE (competência e caixa, mês anterior, % da receita, variação, CMV, quebras, filtro de segmento) | via web |
+| `internal/web` (`financeiro_relatorios.go`) + `web/templates/financeiro/{visao,fluxo,dre}.html` | As 3 telas portadas, com redirecionamento por permissão, período padrão e limite de 3 anos do fluxo, e os números do gráfico para o Chart.js | `financeiro_contas_test.go` (`TestVisaoFluxoEDreAbremEMostramOsNumeros`, `TestFinanceiroVisaoRedirecionaPorPermissao`) |
+| `e2e/comparar-relatorios.mjs` | **103 passos, 0 divergências**: várias telas de DRE (competência/caixa, segmentos, meses diferentes, mês inválido), fluxo diário e mensal, datas invertidas, limite de 3 anos, visão geral por permissão | + estado final de **18 tabelas** |
+
+**O que o golden achou nesta fatia:** nada de diferença no sistema; só um erro no meu roteiro (o auxiliar de meses apontava para o futuro), corrigido e reexecutado.
+**Total comparado com o antigo até aqui: 1075 passos** (83 + 100 + 94 + 164 + 344 + 187 + 103) **e as 18 tabelas do banco**, **0 divergências** fora das diferenças decididas. Os seis roteiros anteriores foram rodados de novo no fim da fatia; `go vet` e `go test ./...` passam.
+Itens da matriz: `testado` FIN-18, FIN-19, FIN-20, FIN-21 (o **Financeiro está completo**); FIN-16 passou a ter a regra "fora do DRE e do fluxo" conferida.
+**Não testado ainda:** o desenho dos gráficos no navegador (Chart.js vem da internet; só conferi os números que a página entrega), E2E Playwright, celular real, a tela de destino `/dashboard` (o conteúdo dela ainda não existe) e teste unitário isolado de `internal/financeiro`.
+
 ## Próximas fatias (ordem proposta)
 1. ~~Configuração por variáveis de ambiente e admin inicial~~ (feito na fatia 2).
 2. ~~Servidor HTTP: sessão, CSRF, limite de login, permissões, layout e estáticos~~ (feito na fatia 3; falta o conteúdo do dashboard).
 3. ~~Cadastros: unidades, pessoas, produtos, usuários e permissões~~ (fatias 4 a 6).
-4. ~~Documentos + estoque + núcleo do financeiro~~ (fatia 7). Fatia 8: cadastros do financeiro e títulos (baixa, lote, estorno, cancelamento, avulso). Falta o resto do **Financeiro** (contas, extrato, conciliação, transferências, visão geral, fluxo de caixa, DRE) e os **relatórios**.
+4. ~~Documentos + estoque + núcleo do financeiro~~ (fatia 7). Fatia 8: cadastros do financeiro e títulos (baixa, lote, estorno, cancelamento, avulso). Fatia 9: contas, extrato, conciliação e transferências. Fatia 10: visão geral, fluxo de caixa e DRE (**Financeiro completo**). Faltam os **relatórios** (DOC-18..20).
 5. **API `/api` e `/vendedor/api`** contra `docs/referencia/api/contrato.json`.
 6. **Salão** (agenda, comissões), **metas, dashboard, BI, relatórios**.
 7. **Backup/restore para o Google Drive**, Docker/Caddy, `cmd/migrar`, medição de RAM.

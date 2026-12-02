@@ -1,0 +1,93 @@
+{{define "conteudo"}}
+<div class="page-header">
+    <h1 class="page-title"><span class="page-title-icon">◆</span> <span>{{.Titulo}}</span></h1>
+    <a href="/financeiro/contas" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Contas</a>
+</div>
+{{template "navFin" abas .Auth "contas"}}
+
+<form action="/financeiro/contas/extrato/{{.Dados.Conta.Codigo}}" method="get" class="search-bar" style="gap:.75rem;flex-wrap:wrap">
+    <div class="form-group" style="margin:0"><label class="form-label" style="font-size:.8rem">De</label>
+        <input type="date" name="inicio" value="{{.Dados.Inicio}}" class="form-control" style="width:auto"/></div>
+    <div class="form-group" style="margin:0"><label class="form-label" style="font-size:.8rem">Até</label>
+        <input type="date" name="fim" value="{{.Dados.Fim}}" class="form-control" style="width:auto"/></div>
+    <div class="form-group" style="margin:0"><label class="form-label" style="font-size:.8rem">Saldo do extrato do banco (R$)</label>
+        <input type="number" name="saldoExtrato" step="0.01" value="{{.Dados.SaldoExtratoTexto}}" class="form-control" style="width:200px"
+               placeholder="Para conferir"/></div>
+    <button type="submit" class="btn btn-outline" style="align-self:flex-end">Aplicar</button>
+</form>
+
+<div class="bi-kpis bi-kpis-4">
+    <div class="bi-kpi">
+        <div class="bi-kpi-head"><i class="fas fa-wallet"></i><span>Saldo atual</span></div>
+        <div class="bi-kpi-value{{if .Dados.AtualNegativo}} text-danger{{end}}">{{.Dados.SaldoAtual}}</div>
+        <div class="bi-kpi-foot"><span class="bi-kpi-sub">todos os lançamentos</span></div>
+    </div>
+    <div class="bi-kpi">
+        <div class="bi-kpi-head"><i class="fas fa-check-double"></i><span>Saldo conciliado</span></div>
+        <div class="bi-kpi-value">{{.Dados.SaldoConciliado}}</div>
+        <div class="bi-kpi-foot"><span class="bi-kpi-sub">só o que você marcou como conferido</span></div>
+    </div>
+    <div class="bi-kpi">
+        <div class="bi-kpi-head"><i class="fas fa-building-columns"></i><span>Saldo do extrato</span></div>
+        <div class="bi-kpi-value">{{.Dados.SaldoExtrato}}</div>
+        <div class="bi-kpi-foot"><span class="bi-kpi-sub">informado acima</span></div>
+    </div>
+    <div class="bi-kpi">
+        <div class="bi-kpi-head"><i class="fas fa-scale-unbalanced"></i><span>Diferença</span></div>
+        {{if .Dados.TemDiferenca}}<div class="bi-kpi-value {{if .Dados.DiferencaZero}}text-success{{else}}text-danger{{end}}">{{.Dados.Diferenca}}</div>
+        {{else}}<div class="bi-kpi-value">—</div>{{end}}
+        <div class="bi-kpi-foot"><span class="bi-kpi-sub">{{if not .Dados.TemDiferenca}}informe o saldo do extrato{{else if .Dados.DiferencaZero}}tudo conferido{{else}}extrato − conciliado{{end}}</span></div>
+    </div>
+</div>
+
+<form action="/financeiro/contas/conciliar/{{.Dados.Conta.Codigo}}" method="post">
+    <input type="hidden" name="_csrf" value="{{.CSRF}}"/>
+    <input type="hidden" name="inicio" value="{{.Dados.Inicio}}"/>
+    <input type="hidden" name="fim" value="{{.Dados.Fim}}"/>
+    <input type="hidden" name="saldoExtrato" value="{{.Dados.SaldoExtratoTexto}}"/>
+    <div class="table-card">
+        <table class="data-table">
+            <thead>
+                <tr><th style="width:90px">Conciliado</th><th>Data</th><th>Descrição</th>
+                    <th class="text-right">Entrada</th><th class="text-right">Saída</th><th class="text-right">Saldo</th></tr>
+            </thead>
+            <tbody>
+                <tr style="background:var(--border-light)">
+                    <td></td><td></td><td class="text-muted">Saldo anterior ao período</td><td></td><td></td>
+                    <td class="text-right fw-500">{{.Dados.SaldoAnterior}}</td>
+                </tr>
+                {{range .Dados.Linhas}}<tr>
+                    <td>
+                        <input type="hidden" name="visiveis" value="{{.Codigo}}"/>
+                        <input type="checkbox" name="conciliados" value="{{.Codigo}}"{{if .Conciliado}} checked="checked"{{end}}/>
+                    </td>
+                    <td>{{dataBR .Data}}</td>
+                    <td>
+                        {{if .Titulo}}<a href="/financeiro/titulos/visualizar/{{.Titulo}}">{{.Descricao}}</a>{{else}}<span>{{.Descricao}}</span>{{end}}
+                        {{if .Transferencia}}<a href="/financeiro/contas/transferir"
+                           class="badge badge-blue" title="Transferência entre contas (não é receita nem despesa)">Transferência</a>{{end}}
+                    </td>
+                    <td class="text-right text-success">{{.Entrada}}</td>
+                    <td class="text-right text-danger">{{.Saida}}</td>
+                    <td class="text-right fw-500{{if .SaldoNegativo}} text-danger{{end}}">{{.Saldo}}</td>
+                </tr>{{else}}<tr>
+                    <td colspan="6" class="text-center text-muted">Nenhum lançamento no período.</td>
+                </tr>{{end}}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="text-right"><strong>Totais do período</strong></td>
+                    <td class="text-right text-success">{{.Dados.Entradas}}</td>
+                    <td class="text-right text-danger">{{.Dados.Saidas}}</td>
+                    <td class="text-right fw-500">{{.Dados.SaldoFinal}}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    {{if and (pode .Auth "FIN_CONTAS_ATUALIZACAO") .Dados.Linhas}}<div class="form-actions">
+        <button type="submit" class="btn btn-primary"><i class="fas fa-check-double"></i> Salvar conciliação</button>
+    </div>{{end}}
+</form>
+<p class="bi-footnote">Marque os lançamentos que você já conferiu no extrato do banco. A diferença mostra quanto falta
+    conferir entre o saldo informado do extrato e o saldo conciliado.</p>
+{{end}}

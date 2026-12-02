@@ -1,0 +1,76 @@
+{{define "conteudo"}}
+<div class="page-header">
+    <h1 class="page-title"><span class="page-title-icon">◆</span> Financeiro</h1>
+</div>
+{{template "navFin" abas .Auth "visao"}}
+
+<div class="bi-kpis">
+    {{if .Dados.VerContas}}<div class="bi-kpi">
+        <div class="bi-kpi-head"><i class="fas fa-wallet"></i><span>Saldo em contas</span></div>
+        <div class="bi-kpi-value{{if .Dados.SaldoTotalNegativo}} text-danger{{end}}">{{.Dados.SaldoTotal}}</div>
+        <div class="bi-kpi-foot"><span class="bi-kpi-sub">soma das contas ativas</span></div>
+    </div>{{end}}
+    {{if .Dados.VerResultado}}<div class="bi-kpi">
+        <div class="bi-kpi-head"><i class="fas fa-scale-balanced"></i><span>Resultado do mês</span></div>
+        <div class="bi-kpi-value {{if .Dados.ResultadoNegativo}}text-danger{{else}}text-success{{end}}">{{.Dados.ResultadoMes}}</div>
+        <div class="bi-kpi-foot"><span class="bi-kpi-sub">receita bruta {{.Dados.ReceitaMes}} (competência)</span></div>
+    </div>{{end}}
+    <div class="bi-kpi">
+        <div class="bi-kpi-head"><i class="fas fa-arrow-down text-success"></i><span>A receber hoje</span></div>
+        <div class="bi-kpi-value">{{.Dados.ReceberHoje}}</div>
+        <div class="bi-kpi-foot"><span class="bi-kpi-sub">próximos 7 dias: {{.Dados.Receber7}}</span></div>
+    </div>
+    <div class="bi-kpi">
+        <div class="bi-kpi-head"><i class="fas fa-arrow-up text-danger"></i><span>A pagar hoje</span></div>
+        <div class="bi-kpi-value">{{.Dados.PagarHoje}}</div>
+        <div class="bi-kpi-foot"><span class="bi-kpi-sub">próximos 7 dias: {{.Dados.Pagar7}}</span></div>
+    </div>
+    <div class="bi-kpi">
+        <div class="bi-kpi-head"><i class="fas fa-triangle-exclamation"></i><span>Receber vencido</span></div>
+        <div class="bi-kpi-value{{if .Dados.ReceberVencidoPositivo}} text-danger{{end}}">{{.Dados.ReceberVencido}}</div>
+        <div class="bi-kpi-foot">
+            <a href="/financeiro/titulos?natureza=receber&amp;status=vencidos" class="bi-kpi-sub">{{.Dados.QtdReceberVencido}}</a>
+        </div>
+    </div>
+    <div class="bi-kpi">
+        <div class="bi-kpi-head"><i class="fas fa-triangle-exclamation"></i><span>Pagar vencido</span></div>
+        <div class="bi-kpi-value{{if .Dados.PagarVencidoPositivo}} text-danger{{end}}">{{.Dados.PagarVencido}}</div>
+        <div class="bi-kpi-foot">
+            <a href="/financeiro/titulos?natureza=pagar&amp;status=vencidos" class="bi-kpi-sub">{{.Dados.QtdPagarVencido}}</a>
+        </div>
+    </div>
+</div>
+
+{{if .Dados.VerContas}}<div class="section-title">Contas</div>
+<div class="table-card">
+    <table class="data-table">
+        <thead><tr><th>Conta</th><th>Tipo</th><th class="text-right">Saldo atual</th><th class="text-right">Saldo conciliado</th><th></th></tr></thead>
+        <tbody>
+            {{range .Dados.Contas}}<tr>
+                <td class="fw-500">{{.Nome}}</td>
+                <td>{{.Tipo}}</td>
+                <td class="text-right fw-500{{if .Negativa}} text-danger{{end}}">{{.Atual}}</td>
+                <td class="text-right text-muted">{{.Conciliado}}</td>
+                <td class="actions-cell">
+                    <a href="/financeiro/contas/extrato/{{.Codigo}}" class="btn btn-sm btn-outline">Extrato</a>
+                </td>
+            </tr>{{else}}<tr><td colspan="5" class="text-center text-muted">Nenhuma conta ativa.</td></tr>{{end}}
+        </tbody>
+    </table>
+</div>{{end}}
+
+<div class="section-title">Próximos vencimentos</div>
+<div class="table-card">
+    <table class="data-table">
+        <thead><tr><th>Vencimento</th><th>Tipo</th><th>Descrição</th><th class="text-right">Saldo</th></tr></thead>
+        <tbody>
+            {{range .Dados.Proximos}}<tr>
+                <td{{if .Vencido}} class="text-danger fw-500"{{end}}>{{dataBR .Vencimento}}</td>
+                <td><span class="badge {{if .Receber}}badge-green{{else}}badge-orange{{end}}">{{.Rotulo}}</span></td>
+                <td><a href="/financeiro/titulos/visualizar/{{.Codigo}}">{{.Descricao}}</a></td>
+                <td class="text-right fw-500">{{.Saldo}}</td>
+            </tr>{{else}}<tr><td colspan="4" class="text-center text-muted">Nenhum título em aberto.</td></tr>{{end}}
+        </tbody>
+    </table>
+</div>
+{{end}}

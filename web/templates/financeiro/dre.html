@@ -1,0 +1,76 @@
+{{define "cabeca"}}
+<style>
+.dre-table .dre-grupo td { font-weight:600; background:var(--silver-bg); }
+.dre-table .dre-item td { font-size:.88rem; color:var(--muted); }
+.dre-table .dre-item td:first-child { padding-left:2.2rem; }
+.dre-table .dre-subtotal td { font-weight:600; border-top:1px solid var(--border); }
+.dre-table .dre-total td { font-weight:700; font-size:1.05rem; border-top:2px solid var(--silver); background:var(--silver-bg); }
+.dre-num { text-align:right; white-space:nowrap; }
+.dre-pct { text-align:right; color:var(--muted); font-size:.82rem; white-space:nowrap; }
+</style>
+{{end}}
+{{define "conteudo"}}
+<div class="page-header">
+    <h1 class="page-title"><span class="page-title-icon">◆</span> DRE — Demonstração do Resultado</h1>
+    <button onclick="window.print()" class="btn btn-outline"><i class="fas fa-print"></i> Imprimir</button>
+</div>
+{{template "navFin" abas .Auth "dre"}}
+
+<form action="/financeiro/dre" method="get" class="search-bar" style="gap:.75rem;flex-wrap:wrap">
+    <a href="/financeiro/dre?mes={{.Dados.MesAnteriorLink}}&amp;regime={{.Dados.Regime}}&amp;segmento={{.Dados.SegmentoSel}}" class="btn btn-outline" title="Mês anterior"><i class="fas fa-chevron-left"></i></a>
+    <input type="month" name="mes" value="{{.Dados.Mes}}" class="form-control" style="width:auto"/>
+    <a href="/financeiro/dre?mes={{.Dados.MesSeguinteLink}}&amp;regime={{.Dados.Regime}}&amp;segmento={{.Dados.SegmentoSel}}" class="btn btn-outline" title="Próximo mês"><i class="fas fa-chevron-right"></i></a>
+    <select name="regime" class="form-control" style="width:auto">
+        <option value="competencia"{{if eq .Dados.Regime "competencia"}} selected="selected"{{end}}>Regime de competência</option>
+        <option value="caixa"{{if eq .Dados.Regime "caixa"}} selected="selected"{{end}}>Regime de caixa</option>
+    </select>
+    <select name="segmento" class="form-control" style="width:auto" title="Filtrar o resultado por segmento">
+        <option value=""{{if eq .Dados.SegmentoSel ""}} selected="selected"{{end}}>Todos os segmentos</option>
+        {{range .Dados.Segmentos}}<option value="{{.Codigo}}"{{if eq (printf "%d" .Codigo) $.Dados.SegmentoSel}} selected="selected"{{end}}>{{.Nome}}</option>
+        {{end}}
+        <option value="geral"{{if eq .Dados.SegmentoSel "geral"}} selected="selected"{{end}}>Geral (sem segmento)</option>
+    </select>
+    <button type="submit" class="btn btn-outline">Aplicar</button>
+</form>
+
+<div class="info-banner">
+    <i class="fas fa-circle-info"></i>
+    {{if eq .Dados.Regime "competencia"}}<span>
+        <strong>Competência:</strong> cada lançamento conta no mês da sua competência (a venda entra no mês em que foi feita,
+        mesmo que ainda não tenha sido recebida). O custo é o CMV: custo médio atual dos itens vendidos.
+    </span>{{end}}
+    {{if eq .Dados.Regime "caixa"}}<span>
+        <strong>Caixa:</strong> só entra o que foi baixado, no mês da baixa. No lugar do CMV aparecem as compras de mercadoria pagas.
+    </span>{{end}}
+</div>
+
+<div class="table-card">
+    <table class="data-table dre-table">
+        <thead>
+            <tr>
+                <th></th>
+                <th class="text-right">{{.Dados.MesAtualRotulo}}</th>
+                <th class="text-right">% receita</th>
+                <th class="text-right">{{.Dados.MesAnteriorRotulo}}</th>
+                <th class="text-right">% receita</th>
+                <th class="text-right">Variação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Dados.Linhas}}<tr class="{{.Classe}}">
+                <td>{{.Rotulo}}</td>
+                <td class="dre-num{{if .AtualNeg}} text-danger{{end}}">{{.Atual}}</td>
+                <td class="dre-pct">{{.PctAtual}}</td>
+                <td class="dre-num{{if .AnteriorNeg}} text-danger{{end}}">{{.Anterior}}</td>
+                <td class="dre-pct">{{.PctAnterior}}</td>
+                <td class="dre-pct">{{.Variacao}}</td>
+            </tr>{{end}}
+        </tbody>
+    </table>
+</div>
+<p class="bi-footnote">
+    Valores das linhas com (−) são mostrados positivos e já subtraídos nos subtotais. "Compra de mercadoria" não é despesa:
+    vai para o estoque e vira custo (CMV) quando vende. Juros, multas e descontos de baixa entram em outras receitas/despesas
+    e nas deduções, pela data da baixa. Quebras de estoque entram como perda (só na competência).
+</p>
+{{end}}

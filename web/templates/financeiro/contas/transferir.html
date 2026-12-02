@@ -1,0 +1,90 @@
+{{define "conteudo"}}
+<div class="page-header">
+    <h1 class="page-title"><span class="page-title-icon">◆</span> Transferência entre contas</h1>
+    <a href="/financeiro/contas" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Contas</a>
+</div>
+{{template "navFin" abas .Auth "contas"}}
+
+<div class="info-banner">
+    <i class="fas fa-right-left"></i>
+    <span>A transferência tira o valor de uma conta e coloca em outra (duas linhas, uma em cada extrato).
+        Ela <strong>não é receita nem despesa</strong>: não aparece no DRE e não conta como entrada ou saída no fluxo de caixa.</span>
+</div>
+
+{{if pode .Auth "FIN_CONTAS_INCLUSAO"}}<div class="form-card">
+    <form action="/financeiro/contas/transferir" method="post" class="form-styled">
+        <input type="hidden" name="_csrf" value="{{.CSRF}}"/>
+        <div class="form-row">
+            <div class="form-group col-6">
+                <label class="form-label required" for="origem">De (conta de origem)</label>
+                <select id="origem" name="origem" class="form-control" required="required">
+                    <option value="">Selecione...</option>
+                    {{range .Dados.Contas}}<option value="{{.Codigo}}">{{.Texto}}</option>
+                    {{end}}
+                </select>
+            </div>
+            <div class="form-group col-6">
+                <label class="form-label required" for="destino">Para (conta de destino)</label>
+                <select id="destino" name="destino" class="form-control" required="required">
+                    <option value="">Selecione...</option>
+                    {{range .Dados.Contas}}<option value="{{.Codigo}}">{{.Texto}}</option>
+                    {{end}}
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-4">
+                <label class="form-label required" for="valor">Valor (R$)</label>
+                <input type="number" id="valor" name="valor" class="form-control" step="0.01" min="0.01" required="required" placeholder="0,00"/>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label required" for="data">Data</label>
+                <input type="date" id="data" name="data" class="form-control" value="{{.Dados.Hoje}}" required="required"/>
+            </div>
+            <div class="form-group col-4">
+                <label class="form-label" for="observacao">Observação</label>
+                <input type="text" id="observacao" name="observacao" class="form-control" maxlength="200"
+                       placeholder="Ex.: depósito do caixa do dia"/>
+            </div>
+        </div>
+        <p class="text-muted" style="font-size:.85rem">A conta de origem pode ficar com saldo negativo; o saldo aparece nas listas acima só para conferência.</p>
+        <div class="form-actions">
+            <a href="/financeiro/contas" class="btn btn-cancel"><i class="fas fa-times"></i> Cancelar</a>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-right-left"></i> Transferir</button>
+        </div>
+    </form>
+</div>{{end}}
+
+<h2 class="section-divider" style="margin-top:2rem">Últimas transferências</h2>
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr><th>Data</th><th>De</th><th>Para</th><th class="text-right">Valor</th><th>Observação</th><th>Status</th>
+                <th class="col-actions">Ações</th></tr>
+        </thead>
+        <tbody>
+            {{range .Dados.Recentes}}<tr{{if .Estornada}} class="row-inactive"{{end}}>
+                <td>{{dataBR .Data}}</td>
+                <td>
+                    <a href="/financeiro/contas/extrato/{{.OrigemID}}">{{.OrigemNome}}</a>
+                </td>
+                <td>
+                    <a href="/financeiro/contas/extrato/{{.DestinoID}}">{{.DestinoNome}}</a>
+                </td>
+                <td class="text-right fw-500">{{.Valor}}</td>
+                <td>{{.Obs}}</td>
+                <td>
+                    <span class="badge {{if .Estornada}}badge-gray{{else}}badge-green{{end}}">{{if .Estornada}}Estornada{{else}}Ativa{{end}}</span>
+                </td>
+                <td class="actions-cell">
+                    {{if and (pode $.Auth "FIN_CONTAS_EXCLUSAO") (not .Estornada)}}<form action="/financeiro/contas/estornar-transferencia/{{.Codigo}}" method="post" style="display:inline"
+                          onsubmit="return confirm('Estornar esta transferência? Os dois lançamentos saem dos extratos.')">
+                        <input type="hidden" name="_csrf" value="{{$.CSRF}}"/>
+                        <button type="submit" class="btn btn-sm btn-warning" title="Estornar"><i class="fas fa-rotate-left"></i></button>
+                    </form>{{end}}
+                </td>
+            </tr>{{else}}<tr><td colspan="7" class="text-center text-muted">Nenhuma transferência ainda.</td></tr>{{end}}
+        </tbody>
+    </table>
+</div>
+{{end}}

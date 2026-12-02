@@ -157,6 +157,23 @@
     "bx_estornada:b",
     "bx_usu_codigo"
   ],
+  "Conta_Financeira": [
+    "cfn_codigo",
+    "cfn_nome",
+    "cfn_tipo",
+    "cfn_saldo_inicial:2",
+    "cfn_ativo:b"
+  ],
+  "Transferencia_Conta": [
+    "trf_codigo",
+    "trf_data:d",
+    "trf_cfn_origem",
+    "trf_cfn_destino",
+    "trf_valor:2",
+    "trf_observacao",
+    "trf_usu_codigo",
+    "trf_estornada:b"
+  ],
   "Movimento_Conta": [
     "mov_codigo",
     "mov_cfn_codigo",

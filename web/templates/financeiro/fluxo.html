@@ -1,0 +1,100 @@
+{{define "conteudo"}}
+<div class="page-header">
+    <h1 class="page-title"><span class="page-title-icon">◆</span> Fluxo de caixa</h1>
+</div>
+{{template "navFin" abas .Auth "fluxo"}}
+
+<form action="/financeiro/fluxo" method="get" class="search-bar" style="gap:.75rem;flex-wrap:wrap">
+    <div class="form-group" style="margin:0"><label class="form-label" style="font-size:.8rem">De</label>
+        <input type="date" name="inicio" value="{{.Dados.Inicio}}" class="form-control" style="width:auto"/></div>
+    <div class="form-group" style="margin:0"><label class="form-label" style="font-size:.8rem">Até</label>
+        <input type="date" name="fim" value="{{.Dados.Fim}}" class="form-control" style="width:auto"/></div>
+    <button type="submit" class="btn btn-outline" style="align-self:flex-end">Aplicar</button>
+    <a href="/financeiro/fluxo" class="btn btn-ghost" style="align-self:flex-end">Padrão</a>
+</form>
+
+<div class="info-banner">
+    <i class="fas fa-circle-info"></i>
+    <span>Passado = <strong>realizado</strong> (movimentos das contas). Hoje em diante = <strong>previsto</strong>
+        (títulos em aberto pelo vencimento). Títulos vencidos e não pagos entram no dia de hoje.
+        Visão por <span>{{.Dados.Granularidade}}</span>.</span>
+</div>
+
+<div class="bi-kpis bi-kpis-4">
+    <div class="bi-kpi">
+        <div class="bi-kpi-head"><i class="fas fa-flag"></i><span>Saldo inicial</span></div>
+        <div class="bi-kpi-value">{{.Dados.SaldoInicial}}</div>
+        <div class="bi-kpi-foot"><span class="bi-kpi-sub">todas as contas, antes do período</span></div>
+    </div>
+    <div class="bi-kpi">
+        <div class="bi-kpi-head"><i class="fas fa-arrow-down text-success"></i><span>Entradas</span></div>
+        <div class="bi-kpi-value text-success">{{.Dados.TotalEntradas}}</div>
+        <div class="bi-kpi-foot"><span class="bi-kpi-sub">inclui {{.Dados.AtrasadoReceber}} em atraso</span></div>
+    </div>
+    <div class="bi-kpi">
+        <div class="bi-kpi-head"><i class="fas fa-arrow-up text-danger"></i><span>Saídas</span></div>
+        <div class="bi-kpi-value text-danger">{{.Dados.TotalSaidas}}</div>
+        <div class="bi-kpi-foot"><span class="bi-kpi-sub">inclui {{.Dados.AtrasadoPagar}} em atraso</span></div>
+    </div>
+    <div class="bi-kpi">
+        <div class="bi-kpi-head"><i class="fas fa-flag-checkered"></i><span>Saldo final</span></div>
+        <div class="bi-kpi-value{{if .Dados.SaldoFinalNegativo}} text-danger{{end}}">{{.Dados.SaldoFinal}}</div>
+        <div class="bi-kpi-foot"><span class="bi-kpi-sub">projetado ao fim do período</span></div>
+    </div>
+</div>
+
+<div class="bi-card">
+    <div class="bi-card-title">Entradas, saídas e saldo acumulado</div>
+    <div class="bi-chart bi-chart-lg"><canvas id="chartFluxo" role="img" aria-label="Fluxo de caixa no período"></canvas></div>
+</div>
+
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr><th>Período</th><th>Situação</th><th class="text-right">Entradas</th><th class="text-right">Saídas</th>
+                <th class="text-right">Saldo do período</th><th class="text-right">Saldo acumulado</th></tr>
+        </thead>
+        <tbody>
+            {{range .Dados.Linhas}}<tr>
+                <td class="fw-500">{{.Rotulo}}</td>
+                <td><span class="badge {{if .Previsto}}badge-blue{{else}}badge-green{{end}}">{{if .Previsto}}Previsto{{else}}Realizado{{end}}</span></td>
+                <td class="text-right text-success">{{if .TemEntradas}}{{.Entradas}}{{else}}—{{end}}</td>
+                <td class="text-right text-danger">{{if .TemSaidas}}{{.Saidas}}{{else}}—{{end}}</td>
+                <td class="text-right{{if .PeriodoNeg}} text-danger{{end}}">{{.Periodo}}</td>
+                <td class="text-right fw-500{{if .AcumuladoNeg}} text-danger{{end}}">{{.Acumulado}}</td>
+            </tr>{{end}}
+        </tbody>
+    </table>
+</div>
+{{end}}
+{{define "scripts"}}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(function () {
+    const brl = v => 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    aureaGraficos();   // texto, grade e fonte do tema atual (main.js)
+    const C = aureaCores();
+    const labels = {{.Dados.Rotulos}};
+    const entradas = {{.Dados.SerieEntradas}};
+    const saidas = {{.Dados.SerieSaidas}};
+    const saldo = {{.Dados.SerieSaldo}};
+    new Chart(document.getElementById('chartFluxo'), {
+        data: {
+            labels: labels,
+            datasets: [
+                {type: 'bar', label: 'Entradas', data: entradas, backgroundColor: '#3b8a4f', borderRadius: 4, order: 2},
+                {type: 'bar', label: 'Saídas', data: saidas, backgroundColor: '#c0504d', borderRadius: 4, order: 2},
+                {type: 'line', label: 'Saldo acumulado', data: saldo, borderColor: C.s2, backgroundColor: C.s2,
+                 tension: .25, pointRadius: labels.length > 40 ? 0 : 3, order: 1}
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: {mode: 'index', intersect: false},
+            plugins: {tooltip: {callbacks: {label: c => c.dataset.label + ': ' + brl(c.parsed.y)}}},
+            scales: {y: {ticks: {callback: v => brl(v)}}, x: {ticks: {maxTicksLimit: 16}}}
+        }
+    });
+})();
+</script>
+{{end}}
