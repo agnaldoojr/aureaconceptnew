@@ -144,11 +144,22 @@ Itens da matriz: `testado` FIN-08 (agora completo), FIN-13, FIN-14, FIN-15, FIN-
 Itens da matriz: `testado` FIN-18, FIN-19, FIN-20, FIN-21 (o **Financeiro está completo**); FIN-16 passou a ter a regra "fora do DRE e do fluxo" conferida.
 **Não testado ainda:** o desenho dos gráficos no navegador (Chart.js vem da internet; só conferi os números que a página entrega), E2E Playwright, celular real, a tela de destino `/dashboard` (o conteúdo dela ainda não existe) e teste unitário isolado de `internal/financeiro`.
 
+### Fatia 11: Relatórios (estoque, lucratividade e documentos)
+| Pacote / pasta | O que tem | Testes |
+|---|---|---|
+| `internal/web` (`relatorios.go`) + `web/templates/relatorios/{index,estoque,lucratividade,documentos}.html` | As 4 telas e 4 rotas (`/relatorios`, `/estoque`, `/lucratividade`, `/documentos`) portadas do Thymeleaf; custo total e margem com a conta do `RelatorioLucratividadeDTO` (HALF_UP); documentos respeitam o escopo de vendedor | `relatorios_test.go` (4 testes de integração) |
+| `e2e/comparar-relatorios-gerais.mjs` | **100 passos, 0 divergências**: telas vazias e com movimento, todos os filtros, entradas fracionadas, unidade extra, serviço, prejuízo, arredondamentos, e usuários vendedor / sem vendedor (novo auxiliar `como(login, senha)` em `lib/golden.mjs`) | + estado final de **18 tabelas** |
+
+**O que o golden achou nesta fatia:** (1) o antigo não devolve ao formulário as datas do relatório de documentos nem o produto escolhido na lucratividade; (2) o SQL Server compara o tipo do documento sem diferenciar maiúsculas e ignorando espaços no fim, então `?tipo=venda` filtra no antigo; o novo agora faz igual, também na lista de Documentos (correção de uma diferença que o golden da fatia 7 não pegou).
+**Total comparado com o antigo até aqui: 1175 passos** (83 + 100 + 94 + 164 + 344 + 187 + 103 + 100) **e as 18 tabelas do banco**, **0 divergências** fora das diferenças decididas. Os sete roteiros anteriores foram rodados de novo no fim da fatia; `go vet` e `go test ./...` passam.
+Itens da matriz: `testado` DOC-18, DOC-19, DOC-20. Com isso só ficam pendentes em Documentos o DOC-16 (lançar venda a partir da agenda, depende da agenda) e a parte E2E do DOC-17.
+**Não testado ainda:** a escolha de datas no navegador (o `input type="date"`), o botão Imprimir, Playwright E2E, celular real, e teste unitário isolado da conta de lucro (ela é exercitada pelos testes web e pelo golden).
+
 ## Próximas fatias (ordem proposta)
 1. ~~Configuração por variáveis de ambiente e admin inicial~~ (feito na fatia 2).
 2. ~~Servidor HTTP: sessão, CSRF, limite de login, permissões, layout e estáticos~~ (feito na fatia 3; falta o conteúdo do dashboard).
 3. ~~Cadastros: unidades, pessoas, produtos, usuários e permissões~~ (fatias 4 a 6).
-4. ~~Documentos + estoque + núcleo do financeiro~~ (fatia 7). Fatia 8: cadastros do financeiro e títulos (baixa, lote, estorno, cancelamento, avulso). Fatia 9: contas, extrato, conciliação e transferências. Fatia 10: visão geral, fluxo de caixa e DRE (**Financeiro completo**). Faltam os **relatórios** (DOC-18..20).
+4. ~~Documentos + estoque + núcleo do financeiro~~ (fatia 7). Fatia 8: cadastros do financeiro e títulos (baixa, lote, estorno, cancelamento, avulso). Fatia 9: contas, extrato, conciliação e transferências. Fatia 10: visão geral, fluxo de caixa e DRE (**Financeiro completo**). Fatia 11: **relatórios** (estoque, lucratividade, documentos).
 5. **API `/api` e `/vendedor/api`** contra `docs/referencia/api/contrato.json`.
 6. **Salão** (agenda, comissões), **metas, dashboard, BI, relatórios**.
 7. **Backup/restore para o Google Drive**, Docker/Caddy, `cmd/migrar`, medição de RAM.

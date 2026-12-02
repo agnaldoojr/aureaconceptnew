@@ -20,7 +20,7 @@ export async function entrar(c, senha) {
   if (!c.lerCsrf(f.texto)) throw new Error('sem token CSRF após o login');
 }
 
-function criarRegistro(c) {
+function criarRegistro(c, base) {
   const passos = [];
   const ajudas = {
     passos,
@@ -38,6 +38,15 @@ function criarRegistro(c) {
     if (r.status === 302 && r.loc) await ajudas.seguir(`  ↳ ${nome}: tela de destino`, new URL(r.loc, 'http://x').pathname + new URL(r.loc, 'http://x').search, opcoes);
     return r;
   };
+  // entra como OUTRO usuário (só para consultar: devolve `seguir`); o admin continua sendo o `c` do roteiro
+  ajudas.como = async (login, senha) => {
+    const u = new Cliente(base);
+    const tela = await u.req('/login');
+    u.lerCsrf(tela.texto);
+    const r = await u.req('/login', { method: 'POST', form: { login, senha, modoApp: '0' } });
+    if (r.status !== 302) throw new Error(`login de ${login} falhou: ${r.status} ${r.loc}`);
+    return { seguir: (nome, caminho, opcoes) => ajudas.passo(nome, () => u.req(caminho), opcoes) };
+  };
   return ajudas;
 }
 
@@ -45,7 +54,7 @@ async function rodarEm(nome, roteiro) {
   const { base, senha } = BASES[nome];
   const c = new Cliente(base);
   await entrar(c, senha);
-  const aj = criarRegistro(c);
+  const aj = criarRegistro(c, base);
   await roteiro(c, aj);
   return aj.passos;
 }

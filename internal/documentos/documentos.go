@@ -207,8 +207,9 @@ func (s *Servico) Filtrar(ctx context.Context, f Filtro) ([]*Documento, error) {
 	var onde []string
 	var args []any
 	if f.Tipo != nil {
-		onde = append(onde, `d.docto_tipo = ?`)
-		args = append(args, *f.Tipo)
+		// o SQL Server compara sem diferenciar maiúsculas e ignora espaços no fim: ?tipo=venda acha as vendas
+		onde = append(onde, `d.docto_tipo = ? COLLATE NOCASE`)
+		args = append(args, strings.TrimRight(*f.Tipo, " "))
 	}
 	if f.Inicio != "" {
 		onde = append(onde, `d.docto_data >= ?`)

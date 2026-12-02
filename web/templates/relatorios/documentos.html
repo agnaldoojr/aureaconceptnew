@@ -1,0 +1,62 @@
+{{define "conteudo"}}
+<div class="page-header">
+    <h1 class="page-title"><span class="page-title-icon">◆</span> Relatório de Compras e Vendas</h1>
+    <div style="display:flex;gap:.75rem">
+        <a href="/relatorios" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Relatórios</a>
+        <button onclick="window.print()" class="btn btn-outline"><i class="fas fa-print"></i> Imprimir</button>
+    </div>
+</div>
+
+<form action="/relatorios/documentos" method="get" class="search-bar" style="flex-wrap:wrap;gap:.75rem">
+    <select name="tipo" class="form-control" style="width:auto">
+        <option value="">Todos os tipos</option>
+        <option value="COMPRA"{{if eq .Dados.Tipo "COMPRA"}} selected="selected"{{end}}>Compra</option>
+        <option value="VENDA"{{if eq .Dados.Tipo "VENDA"}} selected="selected"{{end}}>Venda</option>
+        <option value="ENTRADA"{{if eq .Dados.Tipo "ENTRADA"}} selected="selected"{{end}}>Entrada</option>
+        <option value="SAIDA"{{if eq .Dados.Tipo "SAIDA"}} selected="selected"{{end}}>Saída</option>
+    </select>
+    <input type="date" name="inicio" value="" class="form-control" style="width:auto" placeholder="Data inicial"/>
+    <input type="date" name="fim" value="" class="form-control" style="width:auto" placeholder="Data final"/>
+    <button type="submit" class="btn btn-outline">Filtrar</button>
+    <a href="/relatorios/documentos" class="btn btn-ghost">Limpar</a>
+</form>
+
+<div class="table-card">
+    {{if .Dados.Documentos}}<div class="table-info">
+        <span>{{.Dados.Qtd}} documento(s) encontrado(s)</span>
+        <strong class="text-accent" style="margin-left:1rem">
+            Total:
+            <span>{{.Dados.Total}}</span>
+        </strong>
+    </div>{{end}}
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Tipo</th>
+                <th>Data</th>
+                <th>Pessoa</th>
+                <th>Usuário</th>
+                <th class="text-right">Valor Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Dados.Documentos}}<tr>
+                <td>
+                    <a href="/documentos/visualizar/{{.Codigo}}" class="link-silver">{{.Codigo}}</a>
+                </td>
+                <td>
+                    <span class="badge {{if .Vermelho}}badge-red{{else}}badge-green{{end}}">{{.Tipo}}</span>
+                </td>
+                <td>{{.Data}}</td>
+                <td>{{.Pessoa}}</td>
+                <td>{{.Usuario}}</td>
+                <td class="text-right fw-500">{{.Valor}}</td>
+            </tr>{{else}}<tr>
+                <td colspan="6" class="text-center text-muted">Nenhum documento encontrado para os filtros selecionados.</td>
+            </tr>{{end}}
+        </tbody>
+    </table>
+</div>
+{{end}}

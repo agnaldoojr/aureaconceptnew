@@ -1,0 +1,84 @@
+{{define "conteudo"}}
+<div class="page-header">
+    <h1 class="page-title"><span class="page-title-icon">◆</span> Relatório de Lucratividade</h1>
+    <div style="display:flex;gap:.75rem">
+        <a href="/relatorios" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Relatórios</a>
+        <button onclick="window.print()" class="btn btn-outline"><i class="fas fa-print"></i> Imprimir</button>
+    </div>
+</div>
+
+<!-- Filtros -->
+<form action="/relatorios/lucratividade" method="get" class="search-bar" style="flex-wrap:wrap;gap:.75rem">
+    <div class="form-group" style="margin:0">
+        <label class="form-label" style="font-size:.8rem">De</label>
+        <input type="date" name="inicio" value="{{.Dados.Inicio}}" class="form-control" style="width:auto"/>
+    </div>
+    <div class="form-group" style="margin:0">
+        <label class="form-label" style="font-size:.8rem">Até</label>
+        <input type="date" name="fim" value="{{.Dados.Fim}}" class="form-control" style="width:auto"/>
+    </div>
+    <select name="produtoId" class="form-control" style="width:auto">
+        <option value="">Todos os produtos</option>
+        {{range .Dados.Produtos}}<option value="{{.ID}}">{{.Nome}}</option>
+        {{end}}
+    </select>
+    <button type="submit" class="btn btn-outline">Filtrar</button>
+    <a href="/relatorios/lucratividade" class="btn btn-ghost">Limpar</a>
+</form>
+
+<!-- Totalizadores rápidos -->
+{{if .Dados.Linhas}}<div class="cards-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.5rem">
+    <div class="summary-card card-light">
+        <div class="card-icon"><i class="fas fa-gem"></i></div>
+        <div class="card-body">
+            <span class="card-label">Produtos vendidos</span>
+            <span class="card-value">{{.Dados.QtdProdutos}}</span>
+        </div>
+    </div>
+    <div class="summary-card card-silver">
+        <div class="card-icon"><i class="fas fa-cash-register"></i></div>
+        <div class="card-body">
+            <span class="card-label">Total Vendas</span>
+            <span class="card-value" style="font-size:1.1rem">{{.Dados.TotalVendas}}</span>
+        </div>
+    </div>
+    <div class="summary-card card-dark">
+        <div class="card-icon"><i class="fas fa-chart-line"></i></div>
+        <div class="card-body">
+            <span class="card-label">Lucro Bruto Total</span>
+            <span class="card-value" style="font-size:1.1rem">{{.Dados.TotalLucro}}</span>
+        </div>
+    </div>
+</div>{{end}}
+
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Produto</th>
+                <th class="text-right">Qtd. Vendida</th>
+                <th class="text-right">Total Vendas</th>
+                <th class="text-right">Custo Médio</th>
+                <th class="text-right">Custo Total</th>
+                <th class="text-right">Lucro Bruto</th>
+                <th class="text-right">Margem %</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Dados.Linhas}}<tr{{if .Prejuizo}} class="row-danger"{{end}}>
+                <td class="fw-500">{{.Produto}}</td>
+                <td class="text-right">{{.Qtd}}</td>
+                <td class="text-right">{{.Vendas}}</td>
+                <td class="text-right">{{.CustoMedio}}</td>
+                <td class="text-right">{{.CustoTotal}}</td>
+                <td class="text-right fw-500 {{if .Prejuizo}}text-danger{{else}}text-success{{end}}">{{.Lucro}}</td>
+                <td class="text-right">
+                   <span class="badge {{.ClasseMargem}}">{{.Margem}}</span>
+                </td>
+            </tr>{{else}}<tr>
+                <td colspan="7" class="text-center text-muted">Nenhuma venda encontrada para o período.</td>
+            </tr>{{end}}
+        </tbody>
+    </table>
+</div>
+{{end}}

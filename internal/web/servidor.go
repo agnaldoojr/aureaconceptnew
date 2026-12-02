@@ -135,6 +135,7 @@ func (s *Servidor) rotas() {
 	s.rotasFinanceiroTitulos()
 	s.rotasFinanceiroContas()
 	s.rotasFinanceiroRelatorios()
+	s.rotasRelatorios()
 	// as demais telas entram nas próximas fatias; até lá qualquer outro caminho (já autenticado e autorizado) é 404
 	s.mux.HandleFunc("/", s.naoEncontrado)
 }

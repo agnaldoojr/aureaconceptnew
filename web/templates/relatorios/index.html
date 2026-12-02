@@ -1,0 +1,42 @@
+{{define "conteudo"}}
+<div class="page-header">
+    <h1 class="page-title"><span class="page-title-icon">◆</span> Relatórios</h1>
+</div>
+
+<div class="report-cards-grid">
+
+    <a href="/relatorios/estoque" class="report-card">
+        <div class="report-card-icon" style="background: linear-gradient(135deg,#55585d,#8a8d92)">
+            <i class="fas fa-boxes-stacked"></i>
+        </div>
+        <div class="report-card-body">
+            <h3>Relatório de Estoque</h3>
+            <p>Posição atual de todos os produtos com custo médio e valor total em estoque.</p>
+            <span class="report-card-link">Acessar <i class="fas fa-arrow-right"></i></span>
+        </div>
+    </a>
+
+    <a href="/relatorios/lucratividade" class="report-card">
+        <div class="report-card-icon" style="background: linear-gradient(135deg,#1a472a,#2e7d32)">
+            <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="report-card-body">
+            <h3>Lucratividade</h3>
+            <p>Análise de vendas com custo médio, lucro bruto e percentual de margem por produto.</p>
+            <span class="report-card-link">Acessar <i class="fas fa-arrow-right"></i></span>
+        </div>
+    </a>
+
+    <a href="/relatorios/documentos" class="report-card">
+        <div class="report-card-icon" style="background: linear-gradient(135deg,#1a237e,#283593)">
+            <i class="fas fa-file-invoice"></i>
+        </div>
+        <div class="report-card-body">
+            <h3>Compras e Vendas</h3>
+            <p>Histórico completo de documentos com filtros por tipo, período e pessoa.</p>
+            <span class="report-card-link">Acessar <i class="fas fa-arrow-right"></i></span>
+        </div>
+    </a>
+
+</div>
+{{end}}

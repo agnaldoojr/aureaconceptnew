@@ -90,9 +90,9 @@ Resumo: **144 itens** em 12 áreas (mais os itens descartados da seção M). Ite
 | DOC-15 | Vendedor do documento: escolhe quem vê tudo; fixo no usuário para os demais; erro sem vínculo | RN-DOC-08 | I | testado (I ✔: quem vê tudo escolhe o vendedor; os demais ficam no próprio, travado; sem vínculo recusa) |
 | DOC-16 | Lançar venda a partir da agenda (`/documentos/novo?agendamentoId=`, liga e conclui) | RN-DOC-09 | I, E | pendente |
 | DOC-17 | Tela de estoque (saldo, custo, filtro baixo ≤ 5, valor total) | RN-EST-05 | I, E, G | feito (I ✔ + G ✔: saldo, custo médio e valor em estoque com o arredondamento HALF_EVEN do Java; falta E) |
-| DOC-18 | Relatório de estoque (todos/baixo/zerado) | §1 | I, G | pendente |
-| DOC-19 | Relatório de documentos (tipo/período, total, escopo) | §1 | I, G | pendente |
-| DOC-20 | Relatório de lucratividade (qtd, venda, custo médio, lucro; exige VENDAS_TODOS) | §1 | I, G | pendente |
+| DOC-18 | Relatório de estoque (todos/baixo/zerado) | §1 | I, G | testado (I ✔ + G ✔: todos/baixo/zerado/filtro desconhecido ou vazio, situação Zerado/Baixo/Normal, valor total sempre do estoque inteiro, tabela vazia e sem rodapé; índice dos relatórios — roteiro `comparar-relatorios-gerais.mjs`) |
+| DOC-19 | Relatório de documentos (tipo/período, total, escopo) | §1 | I, G | testado (I ✔ + G ✔: tipo, período e período invertido, total, "Todos os tipos" (tipo vazio), tipo em minúsculas ou com espaço no fim (o SQL Server não diferencia — corrigido também na lista de documentos), datas ruins = 400, as datas não voltam ao formulário como no antigo; escopo: o vendedor só soma os próprios e quem não tem vendedor vinculado não vê nenhum) |
+| DOC-20 | Relatório de lucratividade (qtd, venda, custo médio, lucro; exige VENDAS_TODOS) | §1 | I, G | testado (I ✔ + G ✔: vendas e saídas (compras e entradas não entram), quantidade na unidade base (CJ × 12), custo médio atual, custo total e lucro com HALF_UP (20,005 → 20,01), margem de 4 casas HALF_UP (33,33% / 66,67%), prejuízo, lucro zero, serviço sem estoque (margem 100%), filtro de produto/datas, lista de produtos só com os ativos e sem opção marcada como no antigo, 400 para data/produto ruim; sem VENDAS_TODOS volta ao dashboard) |
 
 ## E. Financeiro (FIN)
 

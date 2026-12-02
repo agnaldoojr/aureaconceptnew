@@ -1,0 +1,80 @@
+{{define "conteudo"}}
+<div class="page-header">
+    <h1 class="page-title"><span class="page-title-icon">◆</span> Relatório de Estoque</h1>
+    <div style="display:flex;gap:.75rem">
+        <a href="/relatorios" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Relatórios</a>
+        <button onclick="window.print()" class="btn btn-outline"><i class="fas fa-print"></i> Imprimir</button>
+    </div>
+</div>
+
+<!-- Filtros -->
+<form action="/relatorios/estoque" method="get" class="search-bar">
+    <select name="filtro" class="form-control" style="width:auto">
+        <option value="">Todos os produtos</option>
+        <option value="baixo"{{if eq .Dados.Filtro "baixo"}} selected="selected"{{end}}>Estoque baixo (≤5)</option>
+        <option value="zerado"{{if eq .Dados.Filtro "zerado"}} selected="selected"{{end}}>Sem estoque</option>
+    </select>
+    <button type="submit" class="btn btn-outline">Filtrar</button>
+    <a href="/relatorios/estoque" class="btn btn-ghost">Limpar</a>
+</form>
+
+<!-- Totalizador -->
+<div class="cards-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:1.5rem">
+    <div class="summary-card card-silver">
+        <div class="card-icon"><i class="fas fa-boxes-stacked"></i></div>
+        <div class="card-body">
+            <span class="card-label">Itens no relatório</span>
+            <span class="card-value">{{.Dados.Qtd}}</span>
+        </div>
+    </div>
+    <div class="summary-card card-dark">
+        <div class="card-icon"><i class="fas fa-dollar-sign"></i></div>
+        <div class="card-body">
+            <span class="card-label">Valor Total em Estoque</span>
+            <span class="card-value">{{.Dados.ValorTotal}}</span>
+        </div>
+    </div>
+</div>
+
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Produto</th>
+                <th>Und.</th>
+                <th class="text-right">Quantidade</th>
+                <th class="text-right">Custo Médio</th>
+                <th class="text-right">Valor Total</th>
+                <th>Situação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Dados.Linhas}}<tr{{if eq .Situacao "zero"}} class="row-danger"{{end}}>
+                <td>{{.Codigo}}</td>
+                <td class="fw-500">{{.Nome}}</td>
+                <td>{{.Und}}</td>
+                <td class="text-right">{{.Qtd}}</td>
+                <td class="text-right">{{.Custo}}</td>
+                <td class="text-right fw-500">{{.Valor}}</td>
+                <td>
+                    {{if eq .Situacao "zero"}}<span class="badge badge-red">Zerado</span>{{end}}
+                    {{if eq .Situacao "baixo"}}<span class="badge badge-orange">Baixo</span>{{end}}
+                    {{if eq .Situacao "normal"}}<span class="badge badge-green">Normal</span>{{end}}
+                </td>
+            </tr>{{else}}<tr>
+                <td colspan="7" class="text-center text-muted">Nenhum item encontrado para os filtros selecionados.</td>
+            </tr>{{end}}
+        </tbody>
+        {{if .Dados.Linhas}}<tfoot>
+            <tr>
+                <td colspan="5" style="text-align:right"><strong>Total Geral:</strong></td>
+                <td class="text-right">
+                    <strong class="text-accent">{{.Dados.ValorTotal}}</strong>
+                </td>
+                <td></td>
+            </tr>
+        </tfoot>{{end}}
+    </table>
+</div>
+{{end}}
